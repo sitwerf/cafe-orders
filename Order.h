@@ -1,7 +1,9 @@
 #pragma once
 #include "MenuItem.h"
 #include "OrderItem.h"
+#include "DateTime.h"
 #include <vector>
+#include <string>
 
 enum class OrderStatus {
     New, Preparing, Ready, Issued, Cancelled
@@ -27,8 +29,11 @@ public:
     bool issue();
     bool cancel();
 
+    const std::string& getCreatedAt() const;
+
 private:
     int number_;
     std::vector<OrderItem> items_;
     OrderStatus status_;
+    std::string createdAt_;
 };

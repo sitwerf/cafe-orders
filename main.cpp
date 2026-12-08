@@ -28,4 +28,5 @@ int main()
     std::cout << "Начали готовить: " << order.startPreparing() << '\n';
     std::cout << "Заказ готов: " << order.markReady() << '\n';
     std::cout << "Заказ выдан: " << order.issue() << '\n';
+    std::cout << "Создан: " << order.getCreatedAt() << '\n';
 }

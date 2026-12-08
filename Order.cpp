@@ -1,7 +1,8 @@
 #include "Order.h"
+#include "DateTime.h"
 
 Order::Order(int number)
-    : number_(number), status_(OrderStatus::New)
+    : number_(number), status_(OrderStatus::New), createdAt_(getCurrentDateTime())
 {
 }
 
@@ -80,3 +81,7 @@ bool Order::cancel() {
     return true;
 }
 
+const std::string& Order::getCreatedAt() const
+{
+    return createdAt_;
+}
