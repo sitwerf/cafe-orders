@@ -5,7 +5,7 @@ project(CafeOrders LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-add_library(cafe_core MenuItem.cpp Menu.cpp OrderItem.cpp Order.cpp DateTime.cpp)
+add_library(cafe_core MenuItem.cpp Menu.cpp OrderItem.cpp Order.cpp DateTime.cpp Receipt.cpp Shift.cpp)
 
 target_include_directories(cafe_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 

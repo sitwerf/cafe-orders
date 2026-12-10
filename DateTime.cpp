@@ -14,3 +14,14 @@ std::string getCurrentDateTime()
 
     return result.str();
 }
+
+std::string getCurrentDateTimeForFile()
+{
+    const std::time_t now = std::time(nullptr);
+    const std::tm* localTime = std::localtime(&now);
+
+    std::ostringstream result;
+    result << std::put_time(localTime, "%Y%m%d_%H%M%S");
+
+    return result.str();
+}
