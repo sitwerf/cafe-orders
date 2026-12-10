@@ -2,6 +2,8 @@
 
 #include "DateTime.h"
 
+#include <algorithm>
+#include <cstddef>
 #include <filesystem>
 #include <fstream>
 #include <map>
@@ -179,6 +181,69 @@ bool Shift::closeAndSaveReport()
     if (!file)
     {
         return false;
+    }
+
+    const std::filesystem::path receiptsFolder = "receipts";
+    std::vector<std::string> shiftIds;
+    std::error_code cleanupError;
+
+    for (std::filesystem::directory_iterator it(reportsFolder, cleanupError), end;
+         it != end;
+         it.increment(cleanupError))
+    {
+        if (cleanupError)
+        {
+            return false;
+        }
+
+        if (!it->is_regular_file(cleanupError))
+        {
+            if (cleanupError)
+            {
+                return false;
+            }
+
+            continue;
+        }
+
+        const std::string reportName = it->path().filename().string();
+
+        if (reportName.compare(0, 6, "shift_") != 0 ||
+            reportName.size() <= 10 ||
+            reportName.substr(reportName.size() - 4) != ".txt")
+        {
+            continue;
+        }
+
+        const std::string shiftId =
+            reportName.substr(6, reportName.size() - 10);
+
+        shiftIds.push_back(shiftId);
+    }
+
+    if (cleanupError)
+    {
+        return false;
+    }
+
+    std::sort(shiftIds.begin(), shiftIds.end());
+
+    if (shiftIds.size() > 14)
+    {
+        const std::size_t oldShiftCount = shiftIds.size() - 14;
+
+        for (std::size_t i = 0; i < oldShiftCount; ++i)
+        {
+            const std::filesystem::path oldReceiptFolder =
+                receiptsFolder / ("shift_" + shiftIds[i]);
+
+            std::filesystem::remove_all(oldReceiptFolder, cleanupError);
+
+            if (cleanupError)
+            {
+                return false;
+            }
+        }
     }
 
     closedAt_ = closingTime;

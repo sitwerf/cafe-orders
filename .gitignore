@@ -1,0 +1,7 @@
+build/
+cmake-build-*/
+cafe
+cafe_app
+receipt_*.txt
+receipts/
+reports/
