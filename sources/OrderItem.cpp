@@ -19,3 +19,14 @@ int OrderItem::getTotalPrice() const
 {
     return menuItem_.getPrice() * quantity_;
 }
+
+bool OrderItem::changeQuantity(int amount)
+{
+    if (quantity_ + amount <= 0)
+    {
+        return false;
+    }
+
+    quantity_ += amount;
+    return true;
+}

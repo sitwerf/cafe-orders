@@ -262,3 +262,8 @@ const std::string& Shift::getShiftId() const
 {
     return shiftId_;
 }
+
+const std::string& Shift::getStartedAt() const
+{
+    return startedAt_;
+}

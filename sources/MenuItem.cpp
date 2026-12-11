@@ -1,6 +1,7 @@
 #include "MenuItem.h"
 
-MenuItem::MenuItem(const std::string& name, int price, Category category)
+MenuItem::MenuItem(const std::string& name, int price,
+                   const std::string& category)
     : name_(name), price_(price), category_(category)
 {
 }
@@ -15,11 +16,11 @@ int MenuItem::getPrice() const
     return price_;
 }
 
-Category MenuItem::getCategory() const
+const std::string& MenuItem::getCategory() const
 {
     return category_;
 }
 
 void MenuItem::setPrice(int price) {
     price_ = price;
-} 
+}

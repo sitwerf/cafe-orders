@@ -1,5 +1,8 @@
 build/
 cmake-build-*/
+.qtcreator/
+CMakeLists.txt.user*
+menu.txt
 cafe
 cafe_app
 receipt_*.txt

@@ -9,8 +9,20 @@ int main()
 {
     Menu menu;
 
-    menu.addItem(MenuItem("Маргарита", 550, Category::Dish));
-    menu.addItem(MenuItem("Паста Карбонара", 620, Category::Dish));
+    menu.addCategory("Горячие блюда");
+    menu.addCategory("Закуски");
+    menu.addCategory("Салаты");
+    menu.addCategory("Десерты");
+    menu.addCategory("Напитки");
+    menu.addCategory("Безалкогольные", "Напитки");
+    menu.addCategory("Алкогольные", "Напитки");
+    menu.addItem(MenuItem("Маргарита", 700, "Горячие блюда"));
+    menu.addItem(MenuItem("Паста Карбонара", 850, "Горячие блюда"));
+    menu.addItem(MenuItem("Брускетта", 450, "Закуски"));
+    menu.addItem(MenuItem("Салат Капрезе", 520, "Салаты"));
+    menu.addItem(MenuItem("Тирамису", 420, "Десерты"));
+    menu.addItem(MenuItem("Лимонад", 250, "Безалкогольные"));
+    menu.addItem(MenuItem("Бокал вина", 650, "Алкогольные"));
 
     Shift shift;
 
@@ -31,7 +43,7 @@ int main()
 
     secondOrder->addItem(menu.getItems()[0], 1);
 
-    menu.changePrice("Маргарита", 700);
+    menu.changePrice("Маргарита", 750);
 
     std::cout << "Заказ №" << firstNumber << '\n';
     std::cout << "Создан: " << firstOrder->getCreatedAt() << '\n';

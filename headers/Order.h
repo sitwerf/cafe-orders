@@ -4,6 +4,7 @@
 #include "DateTime.h"
 #include <vector>
 #include <string>
+#include <cstddef>
 
 enum class OrderStatus {
     New, Preparing, Ready, Issued, Cancelled
@@ -17,6 +18,8 @@ public:
     const std::vector<OrderItem>& getItems() const;
 
     bool addItem(const MenuItem& menuItem, int quantity);
+    bool removeItem(std::size_t index);
+    bool changeItemQuantity(std::size_t index, int amount);
 
     int getSubtotal() const;
     int getDiscountAmount() const;

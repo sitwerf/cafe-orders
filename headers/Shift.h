@@ -14,6 +14,7 @@ public:
     Order* findOrder(int number);
 
     const std::vector<Order>& getOrders() const;
+    const std::string& getStartedAt() const;
     const std::string& getShiftId() const;
     std::vector<int> getUnfinishedOrderNumbers() const;
 
