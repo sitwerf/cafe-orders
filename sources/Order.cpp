@@ -1,30 +1,25 @@
 #include "Order.h"
 #include "DateTime.h"
+#include "Receipt.h"
+#include <cstdint>
+#include <limits>
 
 Order::Order(int number)
     : number_(number), status_(OrderStatus::New), createdAt_(getCurrentDateTime())
 {
 }
 
-int Order::getNumber() const {
-    return number_;
-}
-
-const std::vector<OrderItem>& Order::getItems() const {
-    return items_;
-}
-
 bool Order::addItem(const MenuItem& menuItem, int quantity) {
-    if (status_ != OrderStatus::New || quantity <= 0) {
+    if (status_ != OrderStatus::New || quantity <= 0 || menuItem.getPrice() <= 0) {
         return false;
     }
+    if (std::int64_t(menuItem.getPrice()) * quantity + totals().subtotal > std::numeric_limits<int>::max())
+        return false;
 
-    for (OrderItem& item : items_)
-    {
+    for (OrderItem& item : items_) {
         if (item.getMenuItem().getName() == menuItem.getName() &&
             item.getMenuItem().getPrice() == menuItem.getPrice() &&
-            item.getMenuItem().getCategory() == menuItem.getCategory())
-        {
+            item.getMenuItem().getCategory() == menuItem.getCategory()) {
             return item.changeQuantity(quantity);
         }
     }
@@ -33,54 +28,26 @@ bool Order::addItem(const MenuItem& menuItem, int quantity) {
     return true;
 }
 
-bool Order::removeItem(std::size_t index)
-{
-    if (status_ != OrderStatus::New || index >= items_.size())
-    {
+bool Order::changeItemQuantity(std::size_t index, int amount) {
+    if (status_ != OrderStatus::New || index >= items_.size() || amount == 0) {
         return false;
     }
 
-    items_.erase(items_.begin() + static_cast<std::ptrdiff_t>(index));
-    return true;
-}
-
-bool Order::changeItemQuantity(std::size_t index, int amount)
-{
-    if (status_ != OrderStatus::New || index >= items_.size() || amount == 0)
-    {
-        return false;
-    }
-
-    if (items_[index].getQuantity() + amount <= 0)
-    {
+    if (std::int64_t(items_[index].getQuantity()) + amount <= 0) {
         items_.erase(items_.begin() + static_cast<std::ptrdiff_t>(index));
         return true;
     }
 
+    if (amount > 0 && std::int64_t(items_[index].getMenuItem().getPrice()) * amount +
+        totals().subtotal > std::numeric_limits<int>::max()) return false;
+
     return items_[index].changeQuantity(amount);
 }
 
-int Order::getSubtotal() const {
-    int subtotal = 0;
-    for (const OrderItem& item : items_){
-        subtotal += item.getTotalPrice();
-    }
-    return subtotal;
-}
-
-int Order::getDiscountAmount() const {
-    if (getSubtotal() >= 2000) {
-        return getSubtotal() * 10 / 100;
-    }
-    return 0;
-}
-
-int Order::getTotal() const {
-    return getSubtotal() - getDiscountAmount();
-}
-
-OrderStatus Order::getStatus() const {
-    return status_;
+OrderTotals Order::totals() const {
+    OrderTotals result;
+    for (const auto& item : items_) result.subtotal += item.getTotalPrice();
+    return result;
 }
 
 bool Order::startPreparing() {
@@ -101,8 +68,9 @@ bool Order::markReady() {
     return true;
 }
 
-bool Order::issue() {
-    if (status_ != OrderStatus::Ready){
+bool Order::issue(ReceiptWriter& writer, const std::string& shiftId) {
+    //при ошибке записи заказ остаётся готовым
+    if (status_ != OrderStatus::Ready || !writer.save(*this, shiftId)) {
         return false;
     }
 
@@ -111,15 +79,19 @@ bool Order::issue() {
 }
 
 bool Order::cancel() {
-    if (status_ == OrderStatus::Issued || status_ == OrderStatus::Cancelled){
+    if (isFinished()){
         return false;
     }
 
-    status_ = OrderStatus::Cancelled;
+    //после начала готовки отмена считается списанием
+    status_ = status_ == OrderStatus::New ? OrderStatus::Cancelled : OrderStatus::WrittenOff;
     return true;
 }
 
-const std::string& Order::getCreatedAt() const
-{
-    return createdAt_;
+bool Order::isFinished() const {
+    return status_ == OrderStatus::Issued || status_ == OrderStatus::Cancelled || isWriteOff();
+}
+
+bool Order::isWriteOff() const {
+    return status_ == OrderStatus::WrittenOff;
 }

@@ -1,103 +1,31 @@
-#include <iostream>
-#include <vector>
-
 #include "Menu.h"
 #include "Receipt.h"
 #include "Shift.h"
+#include <iostream>
 
-int main()
-{
-    Menu menu;
-
-    menu.addCategory("Горячие блюда");
-    menu.addCategory("Закуски");
-    menu.addCategory("Салаты");
-    menu.addCategory("Десерты");
-    menu.addCategory("Напитки");
-    menu.addCategory("Безалкогольные", "Напитки");
-    menu.addCategory("Алкогольные", "Напитки");
-    menu.addItem(MenuItem("Маргарита", 700, "Горячие блюда"));
-    menu.addItem(MenuItem("Паста Карбонара", 850, "Горячие блюда"));
-    menu.addItem(MenuItem("Брускетта", 450, "Закуски"));
-    menu.addItem(MenuItem("Салат Капрезе", 520, "Салаты"));
-    menu.addItem(MenuItem("Тирамису", 420, "Десерты"));
-    menu.addItem(MenuItem("Лимонад", 250, "Безалкогольные"));
-    menu.addItem(MenuItem("Бокал вина", 650, "Алкогольные"));
-
+int main() {
+    const Menu menu = Menu::createDefault();
     Shift shift;
+    Order* order = shift.findOrder(shift.createOrder());
+    if (!order) return 1;
 
-    const int firstNumber = shift.createOrder();
-    const int secondNumber = shift.createOrder();
+    order->addItem(menu.getItemsByCategory("Горячие блюда").front(), 3);
+    order->addItem(menu.getItemsByCategory("Безалкогольные напитки").front(), 1);
+    const auto amounts = order->totals();
+    std::cout << "Заказ №" << order->getNumber() << '\n'
+              << "Сумма до скидки: " << amounts.subtotal << " руб.\n"
+              << "Скидка: " << amounts.discount() << " руб.\n"
+              << "Итого: " << amounts.total() << " руб.\n";
 
-    Order* firstOrder = shift.findOrder(firstNumber);
-    Order* secondOrder = shift.findOrder(secondNumber);
-
-    if (firstOrder == nullptr || secondOrder == nullptr)
-    {
-        std::cout << "Не удалось создать заказы.\n";
+    FileReceiptWriter writer;
+    order->startPreparing();
+    order->markReady();
+    if (!order->issue(writer, shift.getShiftId())) {
+        std::cerr << "Не удалось сохранить чек заказа.\n";
         return 1;
     }
-
-    firstOrder->addItem(menu.getItems()[0], 2);
-    firstOrder->addItem(menu.getItems()[1], 2);
-
-    secondOrder->addItem(menu.getItems()[0], 1);
-
-    menu.changePrice("Маргарита", 750);
-
-    std::cout << "Заказ №" << firstNumber << '\n';
-    std::cout << "Создан: " << firstOrder->getCreatedAt() << '\n';
-    std::cout << "Сумма до скидки: " << firstOrder->getSubtotal() << " руб.\n";
-    std::cout << "Скидка: " << firstOrder->getDiscountAmount() << " руб.\n";
-    std::cout << "Итого: " << firstOrder->getTotal() << " руб.\n";
-
-    firstOrder->startPreparing();
-    firstOrder->markReady();
-    firstOrder->issue();
-
-    Receipt receipt;
-
-    if (receipt.saveToFile(*firstOrder, shift.getShiftId()))
-    {
-        std::cout << "Чек заказа сохранён.\n";
-    }
-    else
-    {
-        std::cout << "Не удалось сохранить чек заказа.\n";
-    }
-
-    const std::vector<int> unfinished = shift.getUnfinishedOrderNumbers();
-
-    if (!unfinished.empty())
-    {
-        std::cout << "Перед закрытием смены завершите или отмените заказы: ";
-
-        bool first = true;
-
-        for (int number : unfinished)
-        {
-            if (!first)
-            {
-                std::cout << ", ";
-            }
-
-            std::cout << "№" << number;
-            first = false;
-        }
-
-        std::cout << '\n';
-    }
-
-    secondOrder->cancel();
-
-    if (shift.closeAndSaveReport())
-    {
-        std::cout << "Смена закрыта, сводка сохранена.\n";
-    }
-    else
-    {
-        std::cout << "Не удалось закрыть смену. Проверьте файлы отчёта и чеков.\n";
-    }
-
+    std::cout << "Чек заказа сохранён.\n";
+    if (!shift.closeAndSaveReport()) return 1;
+    std::cout << "Смена закрыта, сводка сохранена.\n";
     return 0;
 }

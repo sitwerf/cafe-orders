@@ -2,58 +2,52 @@
 
 #include "Menu.h"
 #include "Shift.h"
-
+#include "Receipt.h"
 #include <QMainWindow>
-
-#include <QString>
 
 class QLabel;
 class QListWidget;
 class QGridLayout;
 class QComboBox;
-class QTimer;
-class QTreeWidget;
+class QPushButton;
 class QWidget;
 
-class CafeWindow : public QMainWindow
-{
+class CafeWindow : public QMainWindow {
 public:
     explicit CafeWindow(QWidget* parent = nullptr);
 
 private:
     void buildInterface();
-    void showCategory(const QString& categoryName);
-    void rebuildCategories();
     void rebuildProducts();
     void addToOrder(const MenuItem& item);
-    void refreshOrderSelector();
+    void refreshOrderSelector(int preferredNumber = 0);
     void refreshOrder();
+    void addOrderRow(const OrderItem& item, std::size_t index, bool editable);
     void createNewOrder();
     void openSettings();
     void openMenuSettings();
     void openShiftSettings();
     void openHistory();
-    bool closeShift();
-    bool saveMenu();
-    void updateClock();
+    void closeShift();
     Order* currentOrder();
 
     Menu menu_;
+    bool menuReadOnly_ = false;
     Shift shift_;
-    int activeOrderNumber_;
-    QString selectedCategoryName_;
+    FileReceiptWriter receiptWriter_;
 
-    QTreeWidget* categoryTree_;
+    QListWidget* categoryList_;
     QWidget* productsWidget_;
     QGridLayout* productsLayout_;
     QLabel* categoryTitle_;
     QComboBox* orderSelector_;
+    QPushButton* prepareButton_ = nullptr;
+    QPushButton* readyButton_ = nullptr;
+    QPushButton* issueButton_ = nullptr;
+    QPushButton* cancelButton_ = nullptr;
     QListWidget* orderList_;
-    QLabel* orderTitle_;
-    QLabel* orderStatus_;
     QLabel* subtotalLabel_;
     QLabel* discountLabel_;
     QLabel* totalLabel_;
-    QLabel* clockLabel_;
-    QTimer* clockTimer_;
+
 };

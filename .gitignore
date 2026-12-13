@@ -8,3 +8,5 @@ cafe_app
 receipt_*.txt
 receipts/
 reports/
+.DS_Store
+~$*

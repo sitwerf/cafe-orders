@@ -3,12 +3,12 @@
 
 class MenuItem {
 public:
-    MenuItem(const std::string& name, int price, const std::string& category);
+    MenuItem(const std::string& name, int price, const std::string& category)
+        : name_(name), price_(price), category_(category) {}
 
-    const std::string& getName() const;
-    void setPrice(int price);
-    int getPrice() const;
-    const std::string& getCategory() const;
+    const std::string& getName() const { return name_; }
+    int getPrice() const { return price_; }
+    const std::string& getCategory() const { return category_; }
 
 private:
     std::string name_;

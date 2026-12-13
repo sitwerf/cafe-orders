@@ -1,27 +1,15 @@
 #include "DateTime.h"
-
 #include <ctime>
 #include <iomanip>
 #include <sstream>
 
-std::string getCurrentDateTime()
-{
-    const std::time_t now = std::time(nullptr);
-    const std::tm* localTime = std::localtime(&now);
-
+namespace {
+std::string formatTime(std::time_t time, const char* format) {
     std::ostringstream result;
-    result << std::put_time(localTime, "%d.%m.%Y %H:%M:%S");
-
+    result << std::put_time(std::localtime(&time), format);
     return result.str();
 }
-
-std::string getCurrentDateTimeForFile()
-{
-    const std::time_t now = std::time(nullptr);
-    const std::tm* localTime = std::localtime(&now);
-
-    std::ostringstream result;
-    result << std::put_time(localTime, "%Y%m%d_%H%M%S");
-
-    return result.str();
 }
+
+std::string getCurrentDateTime(std::time_t time) { return formatTime(time, "%d.%m.%Y %H:%M:%S"); }
+std::string formatShiftId(std::time_t time) { return formatTime(time, "%Y%m%d_%H%M%S"); }

@@ -1,10 +1,15 @@
 #pragma once
-
-#include "Order.h"
 #include <string>
 
-class Receipt
-{
+class Order;
+
+class ReceiptWriter {
 public:
-    bool saveToFile(const Order& order, const std::string& shiftId) const;
+    virtual ~ReceiptWriter() = default;
+    virtual bool save(const Order& order, const std::string& shiftId) = 0;
+};
+
+class FileReceiptWriter : public ReceiptWriter {
+public:
+    bool save(const Order& order, const std::string& shiftId) override;
 };
